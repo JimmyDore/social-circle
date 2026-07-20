@@ -1,0 +1,19 @@
+# Stack socialcircle.jimmydore.fr — un conteneur nginx servant la SPA statique.
+# Pas de ports publiés : le trafic arrive via le Caddy partagé (stack ravetycoon)
+# qui reverse-proxy vers ce conteneur sur le réseau Docker `ravetycoon_default`.
+# ATTENTION : ne pas nommer ce service `web` (collision d'alias DNS avec
+# l'upstream Caddy de ravetycoon).
+services:
+  socialcircle:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: socialcircle-web
+    container_name: socialcircle-web
+    restart: unless-stopped
+    networks:
+      - ravetycoon_default
+
+networks:
+  ravetycoon_default:
+    external: true
