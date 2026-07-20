@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@layer components {
+  .btn-primary {
+    @apply rounded-xl bg-zinc-100 px-5 py-3 text-left font-medium text-zinc-900 transition hover:bg-white;
+  }
+  .btn-secondary {
+    @apply rounded-xl border border-zinc-700 px-5 py-3 text-left text-zinc-200 transition hover:border-zinc-500;
+  }
+  .btn-ghost {
+    @apply rounded-xl px-5 py-3 text-left text-zinc-400 transition hover:text-zinc-200;
+  }
+}
