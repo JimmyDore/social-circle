@@ -1,9 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Go, Screen } from '../App'
 import { useStore } from '../state/store'
-import { t } from '../lib/i18n'
+import { t, type MsgKey } from '../lib/i18n'
+import type { Lang } from '../lib/model'
 
-const PREDEFINIS = ['famille', 'boulot', 'amis']
+// Valeurs STOCKÉES (stables quelle que soit la langue) ; le libellé affiché est localisé.
+const PREDEFINIS = ['famille', 'boulot', 'amis'] as const
+
+const LIBELLES: Record<string, MsgKey> = {
+  famille: 'tags.predef.famille',
+  boulot: 'tags.predef.boulot',
+  amis: 'tags.predef.amis',
+}
+
+function libelle(lang: Lang, tag: string): string {
+  return tag in LIBELLES ? t(lang, LIBELLES[tag]) : tag
+}
 
 export default function Tags({ go, screen }: { go: Go; screen: Extract<Screen, { name: 'tags' }> }) {
   const { data, dispatch } = useStore()
@@ -14,10 +26,13 @@ export default function Tags({ go, screen }: { go: Go; screen: Extract<Screen, {
   const id = screen.ids[index]
   const personne = data.personnes.find((p) => p.id === id)
 
-  if (!personne) {
-    go({ name: 'home' })
-    return null
-  }
+  // Redirection hors rendu : appeler go() (setState du Router) pendant le rendu
+  // déclencherait « Cannot update a component while rendering a different component ».
+  useEffect(() => {
+    if (!personne) go({ name: 'home' })
+  }, [personne, go])
+
+  if (!personne) return null
 
   const dernier = index + 1 >= screen.ids.length
 
@@ -64,7 +79,7 @@ export default function Tags({ go, screen }: { go: Go; screen: Extract<Screen, {
                 : 'rounded-full border border-zinc-700 px-4 py-1.5 text-sm text-zinc-400 hover:border-zinc-500'
             }
           >
-            {tag}
+            {libelle(lang, tag)}
           </button>
         ))}
       </div>

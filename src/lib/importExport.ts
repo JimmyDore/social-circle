@@ -1,4 +1,4 @@
-import type { AppData } from './model'
+import { validerAppData, type AppData } from './model'
 
 export interface ExportFile extends AppData {
   exportedAt: string
@@ -16,16 +16,11 @@ export function parseImport(json: string): AppData {
   } catch {
     throw new Error('invalid-json')
   }
-  const d = parsed as Partial<AppData> | null
-  if (d?.version !== 1 || !Array.isArray(d.personnes) || !Array.isArray(d.notes)) {
-    throw new Error('invalid-format')
-  }
-  return {
-    version: 1,
-    lang: d.lang === 'en' ? 'en' : 'fr',
-    personnes: d.personnes,
-    notes: d.notes,
-  }
+  // Validation complète (forme top-level + chaque personne/note) : le chemin
+  // d'import ne doit pas contourner le garde-fou 1..10 du chemin de notation.
+  const data = validerAppData(parsed)
+  if (data === null) throw new Error('invalid-format')
+  return data
 }
 
 export function fusionner(current: AppData, incoming: AppData): AppData {

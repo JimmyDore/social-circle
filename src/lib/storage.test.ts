@@ -55,4 +55,31 @@ describe('storage', () => {
     expect(loadData(fakeStorage({ 'cercle-social:v1': '{oops' }))).toEqual(emptyData())
     expect(loadData(fakeStorage({ 'cercle-social:v1': '{"version":99}' }))).toEqual(emptyData())
   })
+
+  it('payload invalide → préservé sous la clé de backup (jamais perdu)', () => {
+    for (const raw of ['{oops', '{"version":99}']) {
+      const s = fakeStorage({ 'cercle-social:v1': raw })
+      loadData(s)
+      expect(s.dump().get('cercle-social:v1:backup')).toBe(raw)
+    }
+  })
+
+  it('éléments malformés → emptyData + backup (pas de crash différé au reload)', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      lang: 'fr',
+      personnes: [{ id: 'a', nom: 'Alice' }], // sans tags ni createdAt
+      notes: [{ id: 'n1', personneId: 'a', valeur: 42, date: 'x' }],
+    })
+    const s = fakeStorage({ 'cercle-social:v1': raw })
+    expect(loadData(s)).toEqual(emptyData())
+    expect(s.dump().get('cercle-social:v1:backup')).toBe(raw)
+  })
+
+  it('payload valide → pas de backup créé', () => {
+    const s = fakeStorage()
+    saveData(emptyData(), s)
+    loadData(s)
+    expect(s.dump().has('cercle-social:v1:backup')).toBe(false)
+  })
 })

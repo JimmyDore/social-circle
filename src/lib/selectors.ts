@@ -4,7 +4,8 @@ export function noteActuelle(data: AppData, personneId: string): Note | undefine
   let latest: Note | undefined
   for (const n of data.notes) {
     if (n.personneId !== personneId) continue
-    if (!latest || n.date > latest.date) latest = n
+    // >= : à date identique, la note appendée en dernier gagne (sémantique append-only).
+    if (!latest || n.date >= latest.date) latest = n
   }
   return latest
 }

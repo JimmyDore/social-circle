@@ -25,6 +25,17 @@ describe('noteActuelle', () => {
     expect(noteActuelle(d, 'a')?.valeur).toBe(2)
   })
 
+  it('à date identique, la note appendée en dernier gagne (append-only)', () => {
+    const d = data(
+      [personne('a', 'Alice')],
+      [
+        note('n1', 'a', 5, '2026-06-01T00:00:00.000Z'),
+        note('n2', 'a', 2, '2026-06-01T00:00:00.000Z'),
+      ],
+    )
+    expect(noteActuelle(d, 'a')?.id).toBe('n2')
+  })
+
   it('undefined si jamais notée', () => {
     expect(noteActuelle(data([personne('a', 'Alice')], []), 'a')).toBeUndefined()
   })

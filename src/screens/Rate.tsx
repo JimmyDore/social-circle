@@ -10,6 +10,9 @@ export default function Rate({ go, screen }: { go: Go; screen: Extract<Screen, {
   const { data, dispatch } = useStore()
   const lang = data.lang
   const [index, setIndex] = useState(screen.index)
+  // Ids effectivement notés dans cette session (les « Passer » n'y entrent pas) :
+  // le tagging n'est proposé que pour eux — jamais pour une personne jamais notée.
+  const [notees, setNotees] = useState<string[]>([])
 
   const id = screen.queue[index]
   const personne = data.personnes.find((p) => p.id === id)
@@ -22,6 +25,7 @@ export default function Rate({ go, screen }: { go: Go; screen: Extract<Screen, {
   function noter(valeur: number) {
     if (!personne) return
     dispatch({ type: 'ajouterNote', note: creerNote(personne.id, valeur) })
+    setNotees((ids) => [...ids, personne.id])
     suivant()
   }
 
@@ -29,9 +33,11 @@ export default function Rate({ go, screen }: { go: Go; screen: Extract<Screen, {
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-6">
         <p className="text-xl font-light">{t(lang, 'rate.done')}</p>
-        <button className="btn-secondary" onClick={() => go({ name: 'tags', ids: screen.queue, index: 0 })}>
-          {t(lang, 'rate.tagNow')}
-        </button>
+        {notees.length > 0 && (
+          <button className="btn-secondary" onClick={() => go({ name: 'tags', ids: notees, index: 0 })}>
+            {t(lang, 'rate.tagNow')}
+          </button>
+        )}
         <button className="btn-ghost" onClick={() => go({ name: 'home' })}>
           {t(lang, 'rate.backHome')}
         </button>
