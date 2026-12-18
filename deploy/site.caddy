@@ -1,0 +1,7 @@
+# Route publique de socialcircle. Installée par le déploiement (vps-infra
+# edge/deploy-project → edge-route) dans le Caddy public (stack edge), sous le
+# nom socialcircle.caddy, après `caddy validate`, puis Caddy est rechargé à chaud.
+# Domaines autorisés : DOMAINS de /etc/deploy-projects/socialcircle.conf.
+socialcircle.jimmydore.fr {
+	reverse_proxy socialcircle-web:80
+}
